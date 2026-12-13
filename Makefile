@@ -14,7 +14,7 @@ down:
 	docker compose down
 
 install:
-	REPOSITORY=$(shell pwd) USER_HOME=$(USER_HOME) envsubst $$REPOSITORY < llama-server >$(SVC_DIR)/llama-server
+	REPOSITORY=$(shell pwd) USER_HOME=$(USER_HOME) DOLLAR='$$' envsubst $$REPOSITORY < llama-server >$(SVC_DIR)/llama-server
 
 uninstall:
 	rm $(SVC_DIR)/llama-server

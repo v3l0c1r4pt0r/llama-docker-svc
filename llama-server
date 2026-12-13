@@ -17,6 +17,20 @@ start() {
         HOME=${USER_HOME} /usr/bin/docker-compose up -d
 }
 
+start_pre() {
+    # Load modules if they aren't already (harmless if they are)
+    nvidia-modprobe || return 1
+
+    # Wait up to 30s for the driver to actually respond
+    local i=0
+    while [ ! -e /dev/nvidiactl ] && [ ${DOLLAR}i -lt 10 ]; do
+        nvidia-smi
+        i=$((i + 1))
+        eend 1 "NVIDIA driver not ready" && return 1
+        sleep 1
+    done
+}
+
 stop() {
         cd $REPOSITORY
         HOME=${USER_HOME} /usr/bin/docker-compose down
