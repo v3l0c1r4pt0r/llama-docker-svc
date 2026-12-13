@@ -12,7 +12,7 @@ RUN make -j127
 RUN make install
 
 #RUN find / -name libcuda.so.1 && false
-ENV LD_LIBRARY_PATH=/usr/local/lib:/usr/local/cuda-13.5/compat
-RUN llama-server --list-devices
+RUN LD_LIBRARY_PATH=/usr/local/bin:/usr/local/lib:/usr/local/cuda-13.5/compat llama-server --list-devices
+ENV LD_LIBRARY_PATH=/usr/local/lib
 
 ENTRYPOINT ["/usr/local/bin/llama-server"]
