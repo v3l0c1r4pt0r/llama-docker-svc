@@ -14,10 +14,10 @@ depend()
 start() {
   sleep 3
         cd $REPOSITORY
-        /usr/bin/docker-compose up -d
+        HOME=${USER_HOME} /usr/bin/docker-compose up -d
 }
 
 stop() {
         cd $REPOSITORY
-        /usr/bin/docker-compose down
+        HOME=${USER_HOME} /usr/bin/docker-compose down
 }
