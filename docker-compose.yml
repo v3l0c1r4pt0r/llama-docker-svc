@@ -2,43 +2,79 @@ services:
   llama-server:
     build:
       context: ./llama.cpp        # path to your local llama.cpp checkout
-      dockerfile: Dockerfile
-    image: llama.cpp:local
+      dockerfile: ../Dockerfile
+    image: llama-cuda
     command:
-      - "--model"
-      - "/models/your-model.gguf"
+      - "--log-colors"
+      - "on"
+      - "--models-dir"
+      - "/models"
       - "--host"
-      - "0.0.0.0"
+      - "0"
       - "--port"
       - "8080"
+      - "--n-cpu-moe"
+      - "7"
+      - "-ngl"
+      - "999"
+      - "-fa"
+      - "on"
+      - "--jinja"
       - "-c"
-      - "4096"
+      - "262144"
+      - "-np"
+      - "1"
+      - "-t"
+      - "14"
+      - "-tb"
+      - "14"
+      - "--load-mode"
+      - "mmap"
+      - "--lazy-mode"
+      - "on"
+      - "-ot"
+      - "per_layer_token_embd=CPU"
+      - "--fit"
+      - "on"
+      - "--spec-type"
+      - "draft-mtp"
+      - "--spec-draft-n-max"
+      - "1"
+      - "-dev"
+      - "CUDA1,CUDA0"
+      - "-ts"
+      - "16,15"
     volumes:
-      - ./models:/models:ro       # mount your GGUF models read-only
+      - ${HOME}/models:/models:ro       # mount your GGUF models read-only
+    environment:
+      LD_LIBRARY_PATH: /usr/local/lib
     ports:
-      - "8080:8080"               # llama.cpp API (OpenAI-compatible)
+      - "8080:8080"
     networks:
-      - llama-internal
+      - internal
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    cap_drop:
-      - ALL
+    devices:
+      - nvidia.com/gpu=all
 
-  llama-ui:
-    image: nginx:alpine
+  proxy:
+    image: nginx:alpine  # lub inny obraz proxy
     volumes:
-      - ./ui:/usr/share/nginx/html:ro          # your static UI files
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    ports:
-      - "80:80"                # web UI
-    depends_on:
-      - llama-server
+      - ./nginx.conf:/etc/nginx/templates/default.conf.template:ro
     networks:
-      - llama-internal
-    restart: unless-stopped
+      - internal
+      - external
+    command: >
+      /bin/sh -c "envsubst '$$API_URL' < /etc/nginx/templates/default.conf.template
+      > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+    ports:
+      #- "80:8080"
+      - "80:80"
 
 networks:
-  llama-internal:
+  external:
+    driver: bridge
+  internal:
     driver: bridge
     internal: true             # <-- no gateway = no internet access
