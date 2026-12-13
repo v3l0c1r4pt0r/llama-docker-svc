@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+
+command=/usr/bin/docker-compose
+command_args="up -d"
+command_user="admin"
+command_group="admin"
+command_background="yes"
+
+depend()
+{
+        use docker
+}
+
+start() {
+  sleep 3
+        cd $REPOSITORY
+        /usr/bin/docker-compose up -d
+}
+
+stop() {
+        cd $REPOSITORY
+        /usr/bin/docker-compose down
+}
